@@ -1,9 +1,20 @@
 #!/bin/bash
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODELS_DIR="${SCRIPT_DIR}/models"
+REPO_URL="https://github.com/rishirajvishwakarmacode/gnr_final_project.git"
+REPO_DIR="gnr_final_project"
 ENV_NAME="gnr_project_env"
+
+echo "=== Cloning repository ==="
+if [ -d "${REPO_DIR}" ]; then
+    echo "Directory ${REPO_DIR} already exists, pulling latest changes..."
+    git -C "${REPO_DIR}" pull
+else
+    git clone "${REPO_URL}" "${REPO_DIR}"
+fi
+
+REPO_PATH="$(cd "${REPO_DIR}" && pwd)"
+MODELS_DIR="${REPO_PATH}/models"
 
 echo "=== Creating conda environment: ${ENV_NAME} (Python 3.11) ==="
 if conda env list | grep -q "^${ENV_NAME} "; then
@@ -51,13 +62,17 @@ snapshot_download('Qwen/Qwen2.5-VL-7B-Instruct', local_dir=models_dir + '/Qwen2.
 print('Downloading Qwen2.5-14B-Instruct ...')
 snapshot_download('Qwen/Qwen2.5-14B-Instruct', local_dir=models_dir + '/Qwen2.5-14B-Instruct')
 print('Models saved to: ' + models_dir)
-"
+# "
+
+echo "=== Copying inference scripts to working directory ==="
+cp "${REPO_PATH}/inference.py" .
+cp "${REPO_PATH}/pipeline.py" .
 
 echo ""
 echo "=== Setup complete ==="
-echo "Models: ${MODELS_DIR}"
+echo "Repo   : ${REPO_PATH}"
+echo "Models : ${MODELS_DIR}"
 echo ""
 echo "To run inference:"
 echo "  conda activate ${ENV_NAME}"
-echo "  cd ${SCRIPT_DIR}"
-echo "  python src/inference.py --test_dir <path_to_test_images>"
+echo "  python inference.py --test_dir <path_to_test_dir>"

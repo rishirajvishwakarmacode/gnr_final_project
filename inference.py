@@ -8,7 +8,7 @@ from tqdm import tqdm
 from pipeline import TwoStagePipeline
 
 _PROJECT_ROOT = Path(__file__).parent
-_DEFAULT_MODELS_PATH = str(_PROJECT_ROOT / "models")
+_DEFAULT_MODELS_PATH = str(_PROJECT_ROOT / "gnr_final_project" / "models")
 
 logging.basicConfig(
     level=logging.INFO,
